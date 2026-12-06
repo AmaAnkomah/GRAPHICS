@@ -1,7 +1,8 @@
 import matplotlib
-matplotlib.use('QtAgg')
+matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
+from matplotlib.backend_bases import cursors
 from matplotlib.animation import FuncAnimation
 import numpy as np
 
@@ -26,10 +27,10 @@ home_stop_x = 8.4
 play_cam_x = 18.5
 play_center_x = 24.5
 
-# Zone 3: Train Station & Right Tunnel (camera x = 31.5..43.5) -> distance from Playground = 13.0 (shorter)
-train_cam_x = 31.5
-play_stop_x = 37.5
-tunnel_x = 41.6
+# Zone 3: Train Station & Right Tunnel (camera x = 26.5..38.5) -> distance from Playground = 7.0
+train_cam_x = 26.5
+play_stop_x = 31.5
+tunnel_x = 36.6
 
 stars = [
     (0.8, 5.3, 0.7), (1.6, 4.8, 0.95), (2.4, 5.5, 0.65), (3.3, 4.9, 0.8),
@@ -1873,7 +1874,7 @@ def step_story_state(state):
         if state['child_x'] < play_stop_x:
             state['child_x'] = min(play_stop_x, state['child_x'] + 0.19)
             state['step_phase'] += 0.46
-        target_cam = np.clip(state['child_x'] - 6.0, play_cam_x, train_cam_x)
+        target_cam = np.clip(state['child_x'] - 5.0, play_cam_x, train_cam_x)
         state['cam_x'] += (target_cam - state['cam_x']) * 0.25
         if state['child_x'] >= play_stop_x and abs(state['cam_x'] - train_cam_x) < 0.05:
             state['cam_x'] = train_cam_x
@@ -2107,13 +2108,9 @@ def main():
             update_window_title()
 
     def on_motion(event):
-        try:
-            from PyQt6.QtCore import Qt
-            interactive = hit_button(event) is not None or is_over_celestial(event)
-            cursor = Qt.CursorShape.PointingHandCursor if interactive else Qt.CursorShape.ArrowCursor
-            fig.canvas.setCursor(cursor)
-        except Exception:
-            pass
+        interactive = hit_button(event) is not None or is_over_celestial(event)
+        cursor = cursors.HAND if interactive else cursors.POINTER
+        fig.canvas.set_cursor(cursor)
 
     fig.canvas.mpl_connect('button_press_event', on_click)
     fig.canvas.mpl_connect('key_press_event', on_key)
